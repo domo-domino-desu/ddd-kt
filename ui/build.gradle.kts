@@ -11,6 +11,7 @@ group = "ddd.kt"
 kotlin {
   android {
     namespace = "ddd.ui"
+    androidResources { enable = true }
     compileSdk = providers.gradleProperty("ANDROID_COMPILE_SDK").get().toInt()
     withHostTest {}
     minSdk = providers.gradleProperty("ANDROID_MIN_SDK").get().toInt()
