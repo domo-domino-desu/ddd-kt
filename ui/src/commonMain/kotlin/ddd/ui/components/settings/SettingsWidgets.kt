@@ -414,6 +414,7 @@ fun SettingsNavigationRow(
     onClick: () -> Unit,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    trailingAction: (@Composable () -> Unit)? = null,
 ) {
   Column(modifier = modifier.fillMaxWidth()) {
     Row(
@@ -423,10 +424,13 @@ fun SettingsNavigationRow(
                 .clickable(enabled = enabled, onClick = onClick)
                 .accessibleClickableSummary(title = title, subtitle = subtitle)
                 .padding(vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
       SettingsControlLabel(title = title, supportingText = subtitle, modifier = Modifier.weight(1f))
+      if (trailingAction != null) {
+        trailingAction()
+      }
       Icon(
           imageVector = Icons.KeyboardArrowRightW400Outlined,
           contentDescription = null,

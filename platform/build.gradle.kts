@@ -22,6 +22,8 @@ kotlin {
     }
     commonMain.dependencies {
       api(libs.compose.runtime)
+      implementation(libs.filekit.core)
+      implementation(libs.filekit.dialogs)
       implementation(libs.kotlinx.coroutines.core)
     }
     androidMain.dependencies {

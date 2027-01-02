@@ -27,7 +27,18 @@ private suspend fun writeTextFile(
                   if (!hasSafeRelativePath(destination.relativeDirectories, request.fileName)) {
                     return@withContext PlatformTextFileWriteResult.Failure("Unsafe relative path")
                   }
-                  val root = File(destination.path).canonicalFile
+                  val configured = destination.path.trim()
+                  val rootDir =
+                      if (configured.isNotEmpty()) {
+                        File(configured)
+                      } else if (destination.defaultFolderName.isNotBlank()) {
+                        resolveDefaultDesktopDownloadDirectory(destination.defaultFolderName)
+                      } else {
+                        return@withContext PlatformTextFileWriteResult.Failure(
+                            "Save path is not configured"
+                        )
+                      }
+                  val root = rootDir.canonicalFile
                   val target =
                       destination.relativeDirectories
                           .fold(root) { current, segment -> File(current, segment) }

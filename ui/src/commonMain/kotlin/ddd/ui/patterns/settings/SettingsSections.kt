@@ -95,6 +95,7 @@ fun <T, L> AppearanceSection(theme: Choice<T>, language: Choice<L>, extra: @Comp
 fun <D, N> DownloadSection(
     path: String,
     choosePath: () -> Unit,
+    onResetPath: (() -> Unit)? = null,
     indexing: Boolean,
     onIndexingChange: (Boolean) -> Unit,
     folder: Choice<D>,
@@ -102,7 +103,22 @@ fun <D, N> DownloadSection(
     customName: @Composable () -> Unit,
 ) {
   Section(stringResource(Res.string.download_settings)) {
-    SettingsNavigationRow(stringResource(Res.string.download_save_path), path, choosePath)
+    SettingsNavigationRow(
+        title = stringResource(Res.string.download_save_path),
+        subtitle = path,
+        onClick = choosePath,
+        trailingAction =
+            onResetPath?.let { reset ->
+              {
+                ExpressiveIconButton(onClick = reset) {
+                  Icon(
+                      imageVector = Icons.RestartAltW400Outlined,
+                      contentDescription = stringResource(Res.string.set_to_default),
+                  )
+                }
+              }
+            },
+    )
     SettingsSwitchRow(
         stringResource(Res.string.download_allow_media_indexing),
         indexing,

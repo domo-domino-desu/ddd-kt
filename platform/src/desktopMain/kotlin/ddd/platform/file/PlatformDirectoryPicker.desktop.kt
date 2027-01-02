@@ -2,41 +2,31 @@ package ddd.platform.file
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import java.awt.EventQueue
-import javax.swing.JFileChooser
+import io.github.vinceglb.filekit.FileKit
+import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
+import io.github.vinceglb.filekit.dialogs.openDirectoryPicker
+import io.github.vinceglb.filekit.path
+import kotlinx.coroutines.launch
 
 @Composable
 actual fun rememberPlatformDirectoryPicker(onDirectoryPicked: (String?) -> Unit): () -> Unit {
   val latestCallback = rememberUpdatedState(onDirectoryPicked)
-  return remember {
+  val scope = rememberCoroutineScope()
+  return remember(scope) {
     {
-      val selectedPath =
-          runCatching {
-                runOnAwtEventThread {
-                  JFileChooser().let { chooser ->
-                    chooser.fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
-                    chooser.isMultiSelectionEnabled = false
-                    chooser.isAcceptAllFileFilterUsed = false
-                    chooser.dialogTitle = "Choose save path"
-                    val result = chooser.showOpenDialog(null)
-                    if (result == JFileChooser.APPROVE_OPTION) {
-                      chooser.selectedFile?.absolutePath
-                    } else {
-                      null
-                    }
-                  }
+      scope.launch {
+        val selectedPath =
+            runCatching {
+                  FileKit.openDirectoryPicker(
+                      dialogSettings = FileKitDialogSettings(title = "Choose save path")
+                  )
                 }
-              }
-              .getOrNull()
-      latestCallback.value(selectedPath)
+                .getOrNull()
+                ?.path
+        latestCallback.value(selectedPath)
+      }
     }
   }
-}
-
-private fun <T> runOnAwtEventThread(block: () -> T): T {
-  if (EventQueue.isDispatchThread()) return block()
-  var result: Result<T>? = null
-  EventQueue.invokeAndWait { result = runCatching(block) }
-  return checkNotNull(result).getOrThrow()
 }

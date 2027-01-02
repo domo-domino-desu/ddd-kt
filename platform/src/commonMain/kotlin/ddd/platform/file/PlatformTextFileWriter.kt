@@ -6,6 +6,7 @@ sealed interface PlatformTextFileDestination {
   data class Directory(
       val path: String,
       val relativeDirectories: List<String> = emptyList(),
+      val defaultFolderName: String = "",
   ) : PlatformTextFileDestination
 
   data class File(val path: String) : PlatformTextFileDestination

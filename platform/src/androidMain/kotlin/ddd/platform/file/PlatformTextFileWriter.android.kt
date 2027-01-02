@@ -30,21 +30,41 @@ private suspend fun writeTextFile(
       }
     }
 
-private fun writeTextFileIntoDirectory(
+private suspend fun writeTextFileIntoDirectory(
     request: PlatformTextFileWriteRequest,
     destination: PlatformTextFileDestination.Directory,
     context: Context,
 ): PlatformTextFileWriteResult {
-  val treeUri = runCatching { Uri.parse(destination.path) }.getOrNull()
+  if (!hasSafeRelativePath(destination.relativeDirectories, request.fileName)) {
+    return PlatformTextFileWriteResult.Failure("Unsafe relative path")
+  }
+  val configured = destination.path.trim()
+  if (configured.isBlank() && destination.defaultFolderName.isNotBlank()) {
+    return when (
+        val result =
+            writeDownloadAndroid(
+                PlatformDownloadWriteRequest(
+                    configuredDirectoryPath = "",
+                    defaultFolderName = destination.defaultFolderName,
+                    relativeDirectories = destination.relativeDirectories,
+                    fileName = request.fileName,
+                    mimeType = "text/plain",
+                    bytes = request.content.toByteArray(Charsets.UTF_8),
+                ),
+                context,
+            )
+    ) {
+      is PlatformDownloadWriteResult.Saved -> PlatformTextFileWriteResult.Saved(result.savedPath)
+      is PlatformDownloadWriteResult.Failure -> PlatformTextFileWriteResult.Failure(result.message)
+    }
+  }
+  val treeUri = runCatching { Uri.parse(configured) }.getOrNull()
   if (treeUri == null || treeUri.scheme?.lowercase() != "content") {
     return PlatformTextFileWriteResult.Failure("Invalid directory path")
   }
   val rootDirectory = DocumentFile.fromTreeUri(context, treeUri)
   if (rootDirectory == null || !rootDirectory.isDirectory) {
     return PlatformTextFileWriteResult.Failure("Cannot access directory")
-  }
-  if (!hasSafeRelativePath(destination.relativeDirectories, request.fileName)) {
-    return PlatformTextFileWriteResult.Failure("Unsafe relative path")
   }
   val targetDirectory =
       destination.relativeDirectories.fold(rootDirectory) { current, segment ->
