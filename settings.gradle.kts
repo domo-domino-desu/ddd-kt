@@ -18,3 +18,5 @@ dependencyResolutionManagement {
 }
 
 include(":ui", ":platform", ":translation")
+
+apply(from = "gradle/security-updates.settings.gradle.kts")
